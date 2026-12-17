@@ -1,33 +1,109 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "site": {
-    "title": "ShadowClaw Template",
-    "description": "Published with ShadowClaw",
-    "themeColor": "#121212",
-    "lang": "en"
+    "title": "PowerShell & .NET WebVM",
+    "description": "PowerShell 7, .NET 10 SDK, and offline C#-to-WASM compiler running in a browser-based ShadowClaw WebVM kiosk.",
+    "themeColor": "#012456",
+    "lang": "en-US"
   },
   "branding": {
-    "titleText": "ShadowClaw Template",
-    "siteUrl": "https://xt-ml.github.io/shadow-claw-template/",
-    "repoUrl": "https://github.com/xt-ml/shadow-claw-template",
-    "repoLabel": "ShadowClaw Template on GitHub",
+    "titleText": "PowerShell & .NET",
+    "siteUrl": "https://xt-ml.github.io/pwsh-dotnet/",
     "faviconPath": "assets/icons/favicon.svg",
     "appleTouchIconPath": "assets/icons/180.png",
     "notFoundPath": "404.html",
-    "logoSlotHtml": "<svg class=\"header-title-logo\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"32\" height=\"32\" rx=\"8\" fill=\"#111827\"/><path d=\"M16 6 L26 12 L16 18 L6 12 Z\" fill=\"#3b82f6\"/><path d=\"M6 12 L16 18 L16 26 L6 20 Z\" fill=\"#1d4ed8\"/><path d=\"M16 18 L26 12 L26 20 L16 26 Z\" fill=\"#1e40af\"/></svg>"
+    "logoSlotHtml": "<svg class=\"header-title-logo\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" height=\"24px\" width=\"24px\" fill=\"#e3e3e3\"><path d=\"M7,21V3V13q0,0 0,1.75T7,19v2ZM12.71,5.71Q13,5.43 13,5T12.71,4.29T12,4T11.29,4.29T11,5t0.29,0.71T12,6t0.71-0.29ZM7,23q-0.82,0-1.41-0.59T5,21V3Q5,2.17 5.59,1.59T7,1H17q0.82,0 1.41,0.59T19,3V6.1q0.45 0.18 0.73 0.55T20,7.5v2q0,0.47-0.27 0.85T19,10.9V13H17V3H7V21H9v2H7Zm7.6-0.4L11,19l3.6-3.6L16,16.83L13.83,19L16,21.18L14.6,22.6Zm4.8,0L18,21.18L20.18,19L18,16.83l1.4-1.42L23,19l-3.6,3.6Z\"/></svg>"
   },
   "pwa": {
-    "manifestPath": "manifest.json"
+    "id": "/pwsh-dotnet/",
+    "scope": "/pwsh-dotnet/",
+    "name": "PowerShell & .NET",
+    "shortName": "pwsh-dotnet",
+    "startUrl": "/pwsh-dotnet/",
+    "manifestPath": "manifest.json",
+    "backgroundColor": "#012456",
+    "themeColor": "#012456",
+    "screenshots": []
   },
+  "theme": {
+    "stylesheet": "pages/main/theme.css"
+  },
+  "sitemapPath": "sitemap.xml",
   "assets": ["assets"],
-  "sidebar": {
-    "pagesHidden": false,
-    "chatHidden": false,
-    "tasksHidden": false,
-    "filesHidden": false,
-    "defaultPage": "pages"
-  },
   "settings": {
-    "defaultToolsProfile": "__builtin_default"
+    "assistantName": "PowerShell & .NET",
+    "defaultToolsProfile": "none"
+  },
+  "enabledTools": [
+    "vm_status",
+    "x11_list_windows",
+    "x11_wait_for_window",
+    "x11_screenshot",
+    "x11_interact",
+    "terminal_read",
+    "terminal_send"
+  ],
+  "pages": {
+    "sortOrder": "asc",
+    "defaultPinnedPage": "/pages/main/index.html"
+  },
+  "security": {
+    "workerScriptSrc": ["'wasm-unsafe-eval'", "blob:"]
+  },
+  "webvm": {
+    "enabled": true,
+    "mode": "kiosk",
+    "policy": "enforce",
+    "runtime": {
+      "engine": "unkernel",
+      "bootMode": "eager",
+      "memoryMiB": 3072,
+      "offlineCache": "auto"
+    },
+    "storage": {
+      "dataDiskMode": "persistent",
+      "diskNamespace": "pwsh-dotnet",
+      "workspaceSync": "off"
+    },
+    "network": {
+      "provision": {
+        "internetAccess": true,
+        "netMode": "packages"
+      },
+      "runtime": {
+        "internetAccess": false,
+        "netMode": "off"
+      }
+    },
+    "display": {
+      "x11": true,
+      "x11Transport": "tcp",
+      "x11Backdrop": false,
+      "keyboard": {
+        "virtualKeyboard": "auto",
+        "showToggleButton": "auto",
+        "showToolbar": "auto"
+      }
+    },
+    "audio": {
+      "enabled": false
+    },
+    "kiosk": {
+      "surface": "x11",
+      "chrome": "frameless",
+      "titlebar": {
+        "mode": "hidden",
+        "handle": "notch",
+        "handleEdge": "left",
+        "autoHide": false,
+        "buttons": ["keyboard", "fullscreen", "exit"]
+      },
+      "readyWhen": "x11-window",
+      "loadingTitle": "Starting PowerShell & .NET",
+      "loadingSubtitle": "Installing PowerShell 7 and .NET 10 SDK on Alpine Linux. First boot takes a few minutes.",
+      "allowExit": true,
+      "exposeWebMcp": true
+    },
+    "recipes": ["./.well-known/recipes/pwsh-dotnet.recipe.json"]
   }
 }

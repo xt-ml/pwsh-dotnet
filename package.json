@@ -1,7 +1,7 @@
 {
-  "name": "shadow-claw-template",
+  "name": "pwsh-dotnet",
   "version": "1.0.0",
-  "description": "Template repository for creating ShadowClaw-powered progressive web applications and static sites.",
+  "description": "PowerShell 7, .NET 10 SDK, and offline C#-to-WASM compiler running in a browser-based ShadowClaw WebVM kiosk.",
   "type": "module",
   "scripts": {
     "format": "npx -y prettier -w .",
@@ -9,7 +9,10 @@
   },
   "keywords": [
     "shadow-claw",
-    "template",
+    "powershell",
+    "dotnet",
+    "x11",
+    "webvm",
     "pwa"
   ],
   "license": "MIT",

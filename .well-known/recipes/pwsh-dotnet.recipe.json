@@ -1,0 +1,67 @@
+{
+  "$schema": "https://xt-ml.github.io/shadow-claw/.well-known/schemas/webvm-recipe.v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "shadow-claw-pwsh-dotnet",
+  "version": "1.0.0",
+  "name": "pwsh-dotnet",
+  "description": "PowerShell 7 and .NET 10 SDK with pre-built console and X11 GUI starter projects on Alpine Linux",
+  "target": {
+    "os": "linux",
+    "distro": "alpine",
+    "arch": ["aarch64", "x86_64"]
+  },
+  "requires": {
+    "display": "x11",
+    "audio": false,
+    "network": {
+      "provision": "packages",
+      "runtime": "none"
+    },
+    "minMemoryMiB": 2048,
+    "minDiskMiB": 2048
+  },
+  "repositories": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.25/main",
+    "https://dl-cdn.alpinelinux.org/alpine/v3.25/community",
+    "@testing https://dl-cdn.alpinelinux.org/alpine/edge/testing"
+  ],
+  "packages": {
+    "apk": [
+      "powershell",
+      "dotnet10-sdk",
+      "icu-libs",
+      "krb5-libs",
+      "libgcc",
+      "libintl",
+      "libssl3",
+      "libstdc++",
+      "zlib",
+      "xterm",
+      "ttf-dejavu"
+    ]
+  },
+  "env": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_NOLOGO": "1",
+    "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+    "POWERSHELL_TELEMETRY_OPTOUT": "1"
+  },
+  "workdir": "/home/user/workspace",
+  "check": "command -v pwsh >/dev/null 2>&1 && command -v dotnet >/dev/null 2>&1 && test -f /opt/templates/x11hello/bin/Debug/net10.0/x11hello.dll",
+  "setup": [
+    "SHM_BASE=/dev/shm; [ -d /dev/shm ] && [ -w /dev/shm ] || SHM_BASE=/tmp; mkdir -p \"$SHM_BASE/dotnet-corefx-user\" /home/user/.dotnet && rm -rf /home/user/.dotnet/corefx && ln -s \"$SHM_BASE/dotnet-corefx-user\" /home/user/.dotnet/corefx",
+    "sudo mkdir -p /opt/templates/console /opt/templates/x11hello && sudo chown -R 1000:1000 /opt/templates",
+    "cd /opt/templates/console && dotnet new console --force --no-restore && dotnet restore --ignore-failed-sources && dotnet build --no-restore",
+    "cat << 'EOF' > /opt/templates/x11hello/Program.cs\nusing System;\nusing System.Runtime.InteropServices;\n\nclass Program\n{\n    [DllImport(\"libX11.so.6\")] static extern IntPtr XOpenDisplay(IntPtr display);\n    [DllImport(\"libX11.so.6\")] static extern int XDefaultScreen(IntPtr display);\n    [DllImport(\"libX11.so.6\")] static extern IntPtr XRootWindow(IntPtr display, int screen);\n    [DllImport(\"libX11.so.6\")] static extern UIntPtr XBlackPixel(IntPtr display, int screen);\n    [DllImport(\"libX11.so.6\")] static extern UIntPtr XWhitePixel(IntPtr display, int screen);\n    [DllImport(\"libX11.so.6\")] static extern IntPtr XCreateSimpleWindow(\n        IntPtr display, IntPtr parent, int x, int y, uint width, uint height,\n        uint borderWidth, UIntPtr border, UIntPtr background);\n    [DllImport(\"libX11.so.6\")] static extern int XStoreName(IntPtr display, IntPtr window, string windowName);\n    [DllImport(\"libX11.so.6\")] static extern int XSelectInput(IntPtr display, IntPtr window, IntPtr eventMask);\n    [DllImport(\"libX11.so.6\")] static extern int XMapWindow(IntPtr display, IntPtr window);\n    [DllImport(\"libX11.so.6\")] static extern int XMapSubwindows(IntPtr display, IntPtr window);\n    [DllImport(\"libX11.so.6\")] static extern IntPtr XDefaultGC(IntPtr display, int screen);\n    [DllImport(\"libX11.so.6\")] static extern int XDrawString(\n        IntPtr display, IntPtr drawable, IntPtr gc, int x, int y, string str, int length);\n    [DllImport(\"libX11.so.6\")] static extern int XNextEvent(IntPtr display, IntPtr eventReturn);\n    [DllImport(\"libX11.so.6\")] static extern int XCloseDisplay(IntPtr display);\n\n    static void Main()\n    {\n        IntPtr dpy = XOpenDisplay(IntPtr.Zero);\n        if (dpy == IntPtr.Zero) { Console.WriteLine(\"Cannot open X11 display\"); return; }\n\n        int scr = XDefaultScreen(dpy);\n        UIntPtr black = XBlackPixel(dpy, scr);\n        UIntPtr white = XWhitePixel(dpy, scr);\n\n        IntPtr win = XCreateSimpleWindow(dpy, XRootWindow(dpy, scr), 120, 120, 440, 180, 2, black, white);\n        XStoreName(dpy, win, \"Hello from C# 14 & .NET 10!\");\n        XSelectInput(dpy, win, (IntPtr)((1 << 15) | (1 << 0))); // ExposureMask | KeyPressMask\n\n        IntPtr okBtn = XCreateSimpleWindow(dpy, win, 175, 115, 90, 34, 2, black, white);\n        XSelectInput(dpy, okBtn, (IntPtr)((1 << 15) | (1 << 2))); // ExposureMask | ButtonPressMask\n\n        XMapWindow(dpy, win);\n        XMapSubwindows(dpy, win);\n\n        IntPtr ev = Marshal.AllocHGlobal(256);\n        IntPtr gc = XDefaultGC(dpy, scr);\n        string msg = \"Hello, World! Pure C# P/Invoke -> libX11.so.6\";\n        string btnLabel = \"OK\";\n\n        while (true)\n        {\n            XNextEvent(dpy, ev);\n            int type = Marshal.ReadInt32(ev);\n            if (type == 12) // Expose\n            {\n                XDrawString(dpy, win, gc, 48, 70, msg, msg.Length);\n                XDrawString(dpy, okBtn, gc, 38, 22, btnLabel, btnLabel.Length);\n            }\n            else if (type == 4 || type == 2) // ButtonPress on OK button or KeyPress\n                break;\n        }\n\n        Marshal.FreeHGlobal(ev);\n        XCloseDisplay(dpy);\n    }\n}\nEOF\ncat << 'EOF' > /opt/templates/x11hello/x11hello.csproj\n<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net10.0</TargetFramework>\n  </PropertyGroup>\n</Project>\nEOF\ncd /opt/templates/x11hello && dotnet restore --ignore-failed-sources && dotnet build --no-restore",
+    "cat << 'EOF' > /opt/templates/Microsoft.PowerShell_profile.ps1\n$PSStyle.FileInfo.Directory = \"`e[36m\"\nfunction New-CSharpApp { param([string]$Name = \"app\") New-Item -ItemType Directory -Force -Path $Name | Out-Null; Set-Location $Name; dotnet new console --force --no-restore; dotnet restore --ignore-failed-sources }\nfunction New-X11App { param([string]$Name = \"guiapp\") Copy-Item -Path \"/opt/templates/x11hello\" -Destination $Name -Recurse; Set-Location $Name }\nEOF"
+  ],
+  "entrypoint": [
+    "sh",
+    "-c",
+    "SHM_BASE=/dev/shm; [ -d /dev/shm ] && [ -w /dev/shm ] || SHM_BASE=/tmp; mkdir -p \"$SHM_BASE/dotnet-corefx-user\" /home/user/.dotnet /home/user/workspace /home/user/.config/powershell && rm -rf /home/user/.dotnet/corefx && ln -s \"$SHM_BASE/dotnet-corefx-user\" /home/user/.dotnet/corefx && [ -d /home/user/workspace/console ] || cp -a /opt/templates/console /home/user/workspace/console && [ -d /home/user/workspace/x11hello ] || cp -a /opt/templates/x11hello /home/user/workspace/x11hello && [ -f /home/user/.config/powershell/Microsoft.PowerShell_profile.ps1 ] || cp /opt/templates/Microsoft.PowerShell_profile.ps1 /home/user/.config/powershell/Microsoft.PowerShell_profile.ps1; cd /home/user/workspace && exec xterm -maximized -fa 'DejaVu Sans Mono' -fs 12 -bg '#012456' -fg '#FFFFFF' -title 'PowerShell 7 (.NET 10)' -e 'pwsh -NoLogo'"
+  ],
+  "healthcheck": {
+    "type": "x11-window",
+    "timeoutMs": 900000
+  }
+}
