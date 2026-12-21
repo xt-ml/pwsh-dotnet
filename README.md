@@ -1,4 +1,4 @@
-# PowerShell & .NET WebVM kiosk
+# [PowerShell & .NET WebVM kiosk](https://xt-ml.github.io/pwsh-dotnet/)
 
 [![ShadowClaw](https://img.shields.io/badge/Github-xt--ml%2Fshadow--claw-red.svg)](https://github.com/xt-ml/shadow-claw)
 [![pwsh-dotnet](https://img.shields.io/badge/Github-xt--ml%2Fpwsh--dotnet-green.svg)](https://github.com/xt-ml/pwsh-dotnet)
