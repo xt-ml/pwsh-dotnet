@@ -70,7 +70,8 @@
     "network": {
       "provision": {
         "internetAccess": true,
-        "netMode": "packages"
+        "netMode": "packages",
+        "alpineCacheMirror": "https://xt-ml.github.io/pwsh-dotnet-assets"
       },
       "runtime": {
         "internetAccess": false,
